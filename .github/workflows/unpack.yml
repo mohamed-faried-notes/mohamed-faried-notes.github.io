@@ -1,0 +1,24 @@
+name: unpack
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack site
+        run: |
+          if [ ! -f site.tgz ]; then echo "nothing to unpack"; exit 0; fi
+          tar xzf site.tgz
+          mkdir -p gcfe-notes
+          for n in 1 2 3 4 5; do xz -dc c$n.xz > gcfe-notes/chapter-$n.html; done
+          rm -f site.tgz c1.xz c2.xz c3.xz c4.xz c5.xz
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack site"
+          git push
